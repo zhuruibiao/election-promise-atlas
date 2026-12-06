@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./style.css" />
     <script defer src="./national.js"></script>
     <script defer src="./australia-regional.js"></script>
+    <script defer src="./australia-city-trackers.js"></script>
     <script defer src="./regional.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -41,6 +42,14 @@
               Explore what governing parties and elected mayors delivered after
               polling day, from national campaigns to local commitments.
             </p>
+            <nav class="aus-links" aria-label="Explore Australia">
+              <a href="?level=State%20%2F%20regional&amp;metric=full#explorer"
+                >Australian states and territories</a
+              >
+              <a href="?level=Local&amp;metric=full#explorer"
+                >Australian cities and councils</a
+              >
+            </nav>
           </div>
           <figure class="benchmark">
             <figcaption>National comparison</figcaption>
@@ -87,8 +96,10 @@
           <label
             >Government level<select id="level">
               <option>National</option>
-              <option>State / regional</option>
-              <option>Local</option>
+              <option value="State / regional">
+                State, territory or region
+              </option>
+              <option value="Local">City or local council</option>
               <option>All levels</option>
             </select></label
           >
@@ -97,8 +108,15 @@
             >Find a record<input
               id="query"
               type="search"
-              placeholder="Country, party or year"
+              placeholder="Place, party or year"
           /></label>
+        </div>
+        <div id="au-picker" class="au-picker" hidden>
+          <label
+            ><span id="au-picker-label"></span
+            ><select id="jurisdiction"></select
+          ></label>
+          <p class="muted" id="au-scope-note"></p>
         </div>
         <div class="workspace">
           <section class="chart-card" aria-labelledby="chart-title">
@@ -173,9 +191,10 @@
       </p>
       <p>
         Percentages are reproduced as published or calculated from reported
-        counts. A missing numerator means the source supplies a rounded rate. A
-        missing observation means this edition has no verified estimate for that
-        selection. Each record links to its evidence.
+        counts. When a source publishes only an approximate percentage, the
+        record labels the estimate and leaves unavailable counts blank in the
+        CSV. A missing observation means this edition has no verified estimate
+        for that selection. Each record links to its evidence.
       </p>
     </dialog>
     <noscript

@@ -153,6 +153,33 @@ h1 {
   max-width: 600px;
   margin-top: 18px;
 }
+.aus-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 18px;
+  color: var(--mint);
+  font-size: 0.94rem;
+}
+.au-picker:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin: 0 0 20px;
+}
+.au-picker select {
+  display: block;
+  margin-top: 6px;
+  padding: 8px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--white);
+}
+.au-picker p {
+  max-width: 62ch;
+}
 .benchmark {
   border-left: 1px solid #65827b;
   padding: 3px 0 3px clamp(20px, 3.6vw, 54px);

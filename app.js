@@ -3,6 +3,7 @@
   const rows = [
     ...window.ATLAS_NATIONAL,
     ...window.ATLAS_AU_REGIONAL,
+    ...window.ATLAS_AU_CITY_TRACKERS,
     ...window.ATLAS_REGIONAL,
   ];
   const measures = {
@@ -43,6 +44,7 @@
     metric: "any",
     view: "Chart",
     q: "",
+    jurisdiction: "",
     id: "au-2010",
   };
   const params = new URLSearchParams(location.search);
@@ -54,6 +56,46 @@
     state.level = defaults.level;
   if (!["Chart", "Table"].includes(state.view)) state.view = defaults.view;
   let visible = [];
+  function isAustralianSubnational() {
+    return (
+      state.geo === "Australia" &&
+      ["State / regional", "Local"].includes(state.level)
+    );
+  }
+  function changeScope(geo, level) {
+    Object.assign(state, { geo, level, jurisdiction: "" });
+    if (isAustralianSubnational()) state.metric = "full";
+  }
+  function updateJurisdictions(records) {
+    const active = isAustralianSubnational();
+    $("au-picker").hidden = !active;
+    const places = active
+      ? [...new Set(records.map((r) => r.jurisdiction))].sort()
+      : [];
+    if (!places.includes(state.jurisdiction)) state.jurisdiction = "";
+    if (!active) return records;
+    const city = state.level === "Local";
+    $("au-picker-label").textContent = city
+      ? "City or council"
+      : "State or territory";
+    $("au-scope-note").textContent = city
+      ? "Each result covers selected promises made by a mayor or their ticket. A zero means the source marked none of that sample fully delivered by the assessment date."
+      : "Records cover different elections and reporting dates. Some assess an entire platform and others only a portfolio or an initial action plan.";
+    const select = $("jurisdiction");
+    select.replaceChildren(
+      new Option(
+        city
+          ? "All covered cities and councils"
+          : "All covered states and territories",
+        "",
+      ),
+    );
+    for (const place of places) select.add(new Option(place, place));
+    select.value = state.jurisdiction;
+    return state.jurisdiction
+      ? records.filter((r) => r.jurisdiction === state.jurisdiction)
+      : records;
+  }
   function inScope(row, geo, level) {
     const matchesGeo =
       geo === "All" ||
@@ -76,6 +118,7 @@
       r.country === "Multiple countries" ? "" : r.country,
       r.period,
       r.estimated ? "Estimate" : "",
+      r.country === "Australia" && r.level !== "National" ? r.kind : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -110,7 +153,12 @@
       ["Government", record.government],
       ["Period", record.period],
       ["Level", record.level],
-      ["Sample", format(record.n) + " pledges"],
+      [
+        "Sample",
+        record.n === null
+          ? "Not published"
+          : format(record.n) + " " + (record.unit || "pledges"),
+      ],
       [
         "Count",
         record.k === null
@@ -144,7 +192,9 @@
       (record.scopeUrl
         ? '<br><a class="source-link" target="_blank" rel="noopener" href="' +
           safe(record.scopeUrl) +
-          '">Original plan and sample size</a>'
+          '">' +
+          safe(record.scopeLabel || "Original plan and sample size") +
+          "</a>"
         : "");
   }
   function rowButton(r) {
@@ -186,7 +236,7 @@
   }
   function renderTable() {
     return (
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Record &amp; period</th><th scope="col">Pledges</th><th scope="col">Rate</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Record &amp; period</th><th scope="col">Sample size</th><th scope="col">Rate</th></tr></thead><tbody>' +
       visible
         .map(
           (r) =>
@@ -201,7 +251,7 @@
             "</button><br><small>" +
             safe(rowSubtitle(r)) +
             "</small></td><td>" +
-            format(r.n) +
+            (r.n === null ? "Not published" : format(r.n)) +
             "</td><td>" +
             r.rate +
             "%</td></tr>",
@@ -211,7 +261,9 @@
     );
   }
   function render() {
-    const scoped = rows.filter((r) => inScope(r, state.geo, state.level));
+    const scoped = updateJurisdictions(
+      rows.filter((r) => inScope(r, state.geo, state.level)),
+    );
     const available = Object.keys(measures).filter((key) =>
       scoped.some((r) => r.metric === key),
     );
@@ -228,6 +280,11 @@
     $("metric").disabled = !available.length;
     if (available.length) $("metric").value = state.metric;
     $("level").value = state.level;
+    $("chart-title").textContent = isAustralianSubnational()
+      ? state.level === "Local"
+        ? "Australian city and council results"
+        : "Australian state and territory results"
+      : "Delivery rates";
     $("query").value = state.q;
     press("geos", state.geo);
     press("views", state.view);
@@ -333,13 +390,18 @@
     $(id).addEventListener("click", (e) => {
       const button = e.target.closest("button");
       if (button) {
-        state[key] = button.dataset.value;
+        if (key === "geo") changeScope(button.dataset.value, state.level);
+        else state[key] = button.dataset.value;
         render();
       }
     });
   }
   $("level").onchange = (e) => {
-    state.level = e.target.value;
+    changeScope(state.geo, e.target.value);
+    render();
+  };
+  $("jurisdiction").onchange = (e) => {
+    state.jurisdiction = e.target.value;
     render();
   };
   $("metric").onchange = (e) => {
@@ -353,7 +415,8 @@
   $("coverage").onclick = (e) => {
     const b = e.target.closest("[data-geo]");
     if (!b) return;
-    Object.assign(state, { geo: b.dataset.geo, level: b.dataset.level, q: "" });
+    changeScope(b.dataset.geo, b.dataset.level);
+    state.q = "";
     render();
     $("level").focus();
     $("explorer").scrollIntoView({ block: "start" });
@@ -372,6 +435,7 @@
       "rate",
       "n",
       "k",
+      "unit",
       "group",
       "kind",
       "source",
@@ -386,7 +450,15 @@
       keys.join(","),
       ...visible.map((r) =>
         keys
-          .map((k) => quote(k === "metric" ? measures[r.metric] : r[k]))
+          .map((k) =>
+            quote(
+              k === "metric"
+                ? measures[r.metric]
+                : k === "unit"
+                  ? r.unit || "pledges"
+                  : r[k],
+            ),
+          )
           .join(","),
       ),
     ];

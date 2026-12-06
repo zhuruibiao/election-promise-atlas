@@ -6,15 +6,25 @@ An interactive evidence explorer for election pledges made by governing parties,
 
 For a local web preview, run `python -m http.server 8000 --bind 127.0.0.1` from this folder and open <http://127.0.0.1:8000>. On a web server, the address updates with the filters and selected record so a view can be bookmarked or shared. The files can be served directly from the root of a GitHub Pages branch.
 
-![Desktop preview of the explorer with Australian federal election terms and a selected record](./preview.png)
+![Australian city view of the explorer with Melbourne’s first-year assessment selected](./preview.png)
 
 ## Coverage in this edition
 
 | Government level | Australia | International |
 | --- | --- | --- |
 | National | Four federal election terms in a common academic dataset, plus separate Gillard, Abbott–Turnbull and Albanese assessments | Twelve other democracies in the comparable study, plus individual assessments in India, Ghana and Chile |
-| State or regional | Queensland, Victoria, Tasmania and the Australian Capital Territory | Québec under Pauline Marois and Philippe Couillard |
-| Local | Ipswich mayor Teresa Harding’s 21-item campaign plan | Two end-of-term samples of Kosovo mayors across 26 and 27 municipalities |
+| State or regional | All six states, the Australian Capital Territory and the Northern Territory | Québec under Pauline Marois and Philippe Couillard |
+| Local | Brisbane, Gold Coast, Ipswich, Lake Macquarie, Logan, Melbourne, Sunshine Coast, City of Sydney and Wollongong | Two end-of-term samples of Kosovo mayors across 26 and 27 municipalities |
+
+### Australian states and cities
+
+Open the dashboard and choose **Australian states and territories** or **Australian cities and councils**. Use the place selector for a particular jurisdiction. The default measure in these views counts fully delivered commitments. Each result identifies its government, election, reporting period, evidence source and sample.
+
+The state series span different terms and scopes. For example, the ABC’s first-year NSW review marked six of 18 selected promise groups delivered. South Australia’s Premier’s Delivery Unit reported approximately 90% delivery in June 2025 and did not publish exact counts in the report. These two results cannot establish which government delivered more of its platform. [NSW assessment](https://www.abc.net.au/news/2024-03-25/nsw-chris-minns-labor-government-one-year-anniversary/103623904) · [SA annual report](https://dpc.sa.gov.au/about-the-department/attached-offices/premiers-delivery-unit/annual-reports/premiers-delivery-unit-annual-report-2024-25/the-agencys-performance)
+
+In Melbourne, a journalist assessed 24 promises from Nick Reece’s 2024 campaign after one year. Two were fully delivered and eight others partly delivered. Both chart measures use the same 24 commitments. Reece disputed some classifications. [First-year assessment](https://www.brisbanetimes.com.au/national/victoria/a-mayor-on-a-mission-nominates-crime-crackdown-as-biggest-achievement-of-his-first-year-20251120-p5nh2l.html)
+
+Seven other municipal samples reproduce **Raw Aus Pol’s published verdicts** as retrieved on 6 December 2026. The publisher identifies itself as Labor-supporting political commentary. Each rate counts entries marked kept out of all the entries in that city's file. The tracker selects different pledges for each mayor. Brisbane’s selection was reconstructed retrospectively, and several Sydney commitments have later deadlines. A zero represents zero kept verdicts at that snapshot. Each city record links to the individual verdicts and their cited evidence. [Council trackers](https://rawauspol.com/councils/) · [Publisher disclosure](https://rawauspol.com/)
 
 Ipswich’s 100% is an estimate for one mayor’s initial plan by February 2021. ABC reported that its promises had been delivered. The council’s publication identified 21 items and recorded some still underway at the original 100-day deadline. [ABC reporting](https://www.abc.net.au/news/2021-02-25/ipswich-mayor-teresa-harding-one-year-after-election/13187978) · [100-day report](https://www.ipswichfirst.com.au/major-commitments-all-achieved-and-on-track-after-councils-first-100-days-in-office/)
 
@@ -38,9 +48,10 @@ The lead comparison uses four Australian federal campaign samples (705 pledges) 
 | --- | --- |
 | [national.js](./national.js) | National studies, term records and comparative benchmarks |
 | [australia-regional.js](./australia-regional.js) | Australian state, territory and available municipal observations |
+| [australia-city-trackers.js](./australia-city-trackers.js) | Seven city-level political commentary snapshots with links to the source verdicts |
 | [regional.js](./regional.js) | International provincial and municipal records |
 | [app.js](./app.js) | Filtering, chart, accessible table, source panels and export |
 
-Each observation has a stable `id`, geographic `level`, `jurisdiction`, `country`, governing actor, assessment period, metric, percentage (`rate`), source sample size (`n`), and observed count (`k`) where reported. The `group` field identifies the unit of comparison. `kind`, `source`, `url` and `note` record provenance, selection and caveats. A null count preserves an author-reported rounded rate where the underlying count is unavailable. A published sample size can include indeterminate cases where the source says so.
+Each observation has a stable `id`, geographic `level`, `jurisdiction`, `country`, governing actor, assessment period, metric, percentage (`rate`), source sample size (`n`), and observed count (`k`) where reported. The `group` field identifies the unit of comparison. `kind`, `source`, `url` and `note` record provenance, selection and caveats. Null counts preserve an author-reported rate when the source omits the count or sample size. The export leaves these cells blank. A published sample size can include indeterminate cases where the source says so.
 
 To add an observation, check the original campaign, assessment date, denominator and outcome categories against the linked source. Record interim status and overlap in its note. Add a separate observation for a different measure only when the source distinguishes its components. Run `node --test` (Node 18+) from the project directory to check records and the benchmark arithmetic.

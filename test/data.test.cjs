@@ -6,7 +6,12 @@ const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const data = { window: {} };
-for (const file of ["national.js", "australia-regional.js", "regional.js"]) {
+for (const file of [
+  "national.js",
+  "australia-regional.js",
+  "australia-city-trackers.js",
+  "regional.js",
+]) {
   vm.runInNewContext(readFileSync(path.join(root, file), "utf8"), data);
 }
 const rows = Object.values(data.window).flat();
@@ -40,7 +45,8 @@ test("records are individually attributable and use supported categories", () =>
       ].includes(r.group),
       r.id,
     );
-    assert.ok(Number.isInteger(r.n) && r.n > 0, r.id);
+    if (r.n === null) assert.equal(r.k, null, r.id);
+    else assert.ok(Number.isInteger(r.n) && r.n > 0, r.id);
     assert.ok(Number.isFinite(r.rate) && r.rate >= 0 && r.rate <= 100, r.id);
     if (r.k === null) continue;
     assert.ok(Number.isInteger(r.k) && r.k >= 0 && r.k <= r.n, r.id);
@@ -50,6 +56,26 @@ test("records are individually attributable and use supported categories", () =>
       r.id,
     );
   }
+});
+test("Australian subnational figures preserve unknown counts and zero verdicts", () => {
+  const regional = rows.filter(
+    (r) => r.country === "Australia" && r.level === "State / regional",
+  );
+  assert.equal(new Set(regional.map((r) => r.jurisdiction)).size, 8);
+  const southAustralia = regional.find((r) => r.id === "au-sa-2022-jun-2025");
+  assert.equal(southAustralia.n, null);
+  assert.equal(southAustralia.estimated, true);
+  const sydney = rows.find((r) => r.jurisdiction === "City of Sydney");
+  assert.equal(sydney.k, 0);
+  assert.equal(sydney.n, 13);
+  const melbourne = rows.filter((r) => r.jurisdiction === "Melbourne");
+  assert.deepEqual(
+    melbourne.map((r) => [r.metric, r.k, r.n]),
+    [
+      ["full", 2, 24],
+      ["any", 10, 24],
+    ],
+  );
 });
 test("the country samples reconcile with both benchmarks", () => {
   const countries = rows.filter((r) => r.group === "Country comparison");
