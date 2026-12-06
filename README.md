@@ -2,9 +2,13 @@
 
 An interactive evidence explorer for election pledges made by governing parties, governing blocs and elected mayors. Compare national, state or regional, and local government records in Australia and overseas. Selecting a bar or a table row opens its source, sample size, period and coding rule.
 
-**Open [index.html](./index.html) in a browser after cloning or downloading the repository.** The explorer works offline. Source links require internet access. No build step, API key, package installation or server is required.
+**[Open the live Election Promise Atlas](https://zhuruibiao.github.io/election-promise-atlas-site/)** or go straight to [Australian states and territories](https://zhuruibiao.github.io/election-promise-atlas-site/?level=State%20%2F%20regional&metric=full#explorer), [Australian cities and councils](https://zhuruibiao.github.io/election-promise-atlas-site/?level=Local&metric=full#explorer), or [international comparisons](https://zhuruibiao.github.io/election-promise-atlas-site/?geo=International#explorer).
 
-For a local web preview, run `python -m http.server 8000 --bind 127.0.0.1` from this folder and open <http://127.0.0.1:8000>. On a web server, the address updates with the filters and selected record so a view can be bookmarked or shared. The files can be served directly from the root of a GitHub Pages branch.
+For offline use, clone or download this repository and open [index.html](./index.html) in a browser. Source links require internet access.
+
+For a local web preview, run `python -m http.server 8000 --bind 127.0.0.1` from this folder and open <http://127.0.0.1:8000>. On a web server, the address updates with the filters and selected record so a view can be bookmarked or shared.
+
+GitHub Pages serves the root of the `main` branch in the [public website repository](https://github.com/zhuruibiao/election-promise-atlas-site). To publish an update, run `node --test` here, then copy `index.html`, `style.css`, the five JavaScript files referenced in the HTML, and `.nojekyll` into that repository. Commit and push to its `main` branch to deploy.
 
 ![Australian city view of the explorer with Melbourne’s first-year assessment selected](./preview.png)
 
