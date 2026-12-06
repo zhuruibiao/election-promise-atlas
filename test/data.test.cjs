@@ -11,10 +11,28 @@ for (const file of [
   "australia-regional.js",
   "australia-city-trackers.js",
   "regional.js",
+  "united-states.js",
 ]) {
   vm.runInNewContext(readFileSync(path.join(root, file), "utf8"), data);
 }
-const rows = Object.values(data.window).flat();
+const rows = Object.entries(data.window)
+  .filter(([name]) => name.startsWith("ATLAS_"))
+  .flatMap(([, records]) => records);
+test("US coverage includes a research entry for every state and ties every rate to a reviewed jurisdiction", () => {
+  const states = new Set(data.window.US_STATE_REVIEW.map((s) => s.state));
+  const expected = "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming".split("|");
+  assert.deepEqual([...states].sort(), expected);
+  assert.equal(data.window.US_STATE_REVIEW.length, 50);
+  for (const s of data.window.US_STATE_REVIEW) {
+    assert.ok(s.review.trim(), s.state);
+    if (s.url) assert.equal(new URL(s.url).protocol, "https:");
+  }
+  const us = rows.filter((r) => r.country === "United States");
+  assert.ok(us.some((r) => r.level === "National" && r.metric === "full"));
+  assert.ok(us.some((r) => r.level === "State / regional" && r.metric === "full"));
+  for (const r of us.filter((r) => r.level === "State / regional"))
+    assert.ok(states.has(r.jurisdiction), r.id);
+});
 test("records are individually attributable and use supported categories", () => {
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
   for (const r of rows) {

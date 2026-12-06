@@ -10,7 +10,7 @@ For offline use, clone or download this repository and open [index.html](./index
 
 For a local web preview, run `python -m http.server 8000 --bind 127.0.0.1` from this folder and open <http://127.0.0.1:8000>. On a web server, the address updates with the filters and selected record so a view can be bookmarked or shared.
 
-GitHub Pages serves the root of the `main` branch in the [public website repository](https://github.com/zhuruibiao/election-promise-atlas-site). To publish an update, run `node --test` here, then copy `index.html`, `style.css`, the five JavaScript files referenced in the HTML, and `.nojekyll` into that repository. Commit and push to its `main` branch to deploy.
+GitHub Pages serves the root of the `main` branch in the [public website repository](https://github.com/zhuruibiao/election-promise-atlas-site). To publish an update, run `node --test` here, then copy `index.html`, `style.css`, the JavaScript files referenced in the HTML, `US-RESEARCH.md`, and `.nojekyll` into that repository. Commit and push to its `main` branch to deploy.
 
 ![Australian city view of the explorer with Melbourne’s first-year assessment selected](./preview.png)
 
@@ -18,9 +18,13 @@ GitHub Pages serves the root of the `main` branch in the [public website reposit
 
 | Government level | Australia | International |
 | --- | --- | --- |
-| National | Four federal election terms in a common academic dataset, plus separate Gillard, Abbott–Turnbull and Albanese assessments | Twelve other democracies in the comparable study, plus individual assessments in India, Ghana and Chile |
-| State or regional | All six states, the Australian Capital Territory and the Northern Territory | Québec under Pauline Marois and Philippe Couillard |
+| National | Four federal election terms in a common academic dataset, plus separate Gillard, Abbott–Turnbull and Albanese assessments | Twelve other democracies in the comparable study, plus individual assessments in the United States, India, Ghana and Chile |
+| State or regional | All six states, the Australian Capital Territory and the Northern Territory | US gubernatorial campaigns and Québec under Pauline Marois and Philippe Couillard |
 | Local | Brisbane, Gold Coast, Ipswich, Lake Macquarie, Logan, Melbourne, Sunshine Coast, City of Sydney and Wollongong | Two end-of-term samples of Kosovo mayors across 26 and 27 municipalities |
+
+### United States
+
+The [presidential view](https://zhuruibiao.github.io/election-promise-atlas-site/?geo=United%20States&metric=full#explorer) starts with PolitiFact’s “Promise Kept” verdict. Switch measures to see compromises and historical studies of party platforms. The [governors’ view](https://zhuruibiao.github.io/election-promise-atlas-site/?geo=United%20States&level=State%20%2F%20regional&metric=full#explorer) lets you select any of the 50 states. The December 2026 review found 41 chartable observations across 33 states. Each sample identifies its governor, assessment period, source and counting rule. The other 17 states have source-linked coverage notes. [US evidence review and state sources](./US-RESEARCH.md)
 
 ### Australian states and cities
 
@@ -56,6 +60,7 @@ The lead comparison uses four Australian federal campaign samples (705 pledges) 
 | [australia-regional.js](./australia-regional.js) | Australian state, territory and available municipal observations |
 | [australia-city-trackers.js](./australia-city-trackers.js) | Seven city-level political commentary snapshots with links to the source verdicts |
 | [regional.js](./regional.js) | International provincial and municipal records |
+| [united-states.js](./united-states.js) | Presidential and gubernatorial evidence, plus coverage notes for all 50 US states |
 | [app.js](./app.js) | Filtering, chart, accessible table, source panels and export |
 
 Each observation has a stable `id`, geographic `level`, `jurisdiction`, `country`, governing actor, assessment period, metric, percentage (`rate`), source sample size (`n`), and observed count (`k`) where reported. The `group` field identifies the unit of comparison. `kind`, `source`, `url` and `note` record provenance, selection and caveats. Null counts preserve an author-reported rate when the source omits the count or sample size. The export leaves these cells blank. A published sample size can include indeterminate cases where the source says so.
