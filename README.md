@@ -1,5 +1,7 @@
 # Election Promise Atlas
 
+Project contributor · [zhuruibiao](https://github.com/zhuruibiao)
+
 An interactive evidence explorer for election pledges made by governing parties, governing blocs and elected mayors. Compare national, state or regional, and local government records in Australia and overseas. Selecting a bar or a table row opens its source, sample size, period and coding rule.
 
 **[Open the live Election Promise Atlas](https://zhuruibiao.github.io/election-promise-atlas-site/)** or go straight to [Australian states and territories](https://zhuruibiao.github.io/election-promise-atlas-site/?level=State%20%2F%20regional&metric=full#explorer), [Australian cities and councils](https://zhuruibiao.github.io/election-promise-atlas-site/?level=Local&metric=full#explorer), or [international comparisons](https://zhuruibiao.github.io/election-promise-atlas-site/?geo=International#explorer).
